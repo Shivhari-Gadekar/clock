@@ -56,6 +56,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: background 0.8s ease;
         }
 
         .inner {
@@ -90,20 +91,8 @@
 
         .footer {
             margin-top: 20px;
-            font-size: 0.7rem;
-            color: #4b5563;
-        }
-
-        .time,
-        .days {
-            font-variant-numeric: tabular-nums;
-            font-feature-settings: "tnum";
-        }
-
-        .time span {
-            display: inline-block;
-            width: 2ch;
-            text-align: center;
+            font-size: 1rem;
+            color: #fff;
         }
     </style>
 </head>
@@ -123,28 +112,24 @@
         <div class="time">
             <span id="hours">00</span> :
             <span id="minutes">00</span> :
-            <span id="seconds">00</span> :
-            <span id="cs">00</span>
+            <span id="seconds">00</span>
         </div>
 
         <div class="footer">
-            stay steady
+            Java + Spring Boot
         </div>
     </div>
 
     <script>
         /* 🎯 FINAL DATE */
-        const finalDate = new Date("February 10, 2028 00:00:00").getTime();
-
-        /* Sync real time with high-resolution time */
-        const startReal = Date.now();
-        const startPerf = performance.now();
+        const finalDate = new Date("March 31, 2026 00:00:00").getTime();
 
         /* Total duration in days (calculated once) */
-        const totalDays = Math.ceil((finalDate - startReal) / (1000 * 60 * 60 * 24));
+        const startDate = Date.now();
+        const totalDays = Math.ceil((finalDate - startDate) / (1000 * 60 * 60 * 24));
 
         function updateCountdown() {
-            const now = startReal + (performance.now() - startPerf);
+            const now = Date.now();
             let diff = finalDate - now;
 
             if (diff < 0) diff = 0;
@@ -153,25 +138,20 @@
             const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
             const minutes = Math.floor((diff / (1000 * 60)) % 60);
             const seconds = Math.floor((diff / 1000) % 60);
-            const centiseconds = Math.floor((diff % 1000) / 10);
 
             document.getElementById("days").textContent = days;
             document.getElementById("hours").textContent = String(hours).padStart(2, "0");
             document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
             document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
-            document.getElementById("cs").textContent = String(centiseconds).padStart(2, "0");
 
             const progress = ((totalDays - days) / totalDays) * 360;
             document.getElementById("ring").style.background =
                 `conic-gradient(var(--accent) ${progress}deg, #1f2937 ${progress}deg)`;
         }
 
-        /* 🔋 Battery-friendly update loop */
+        setInterval(updateCountdown, 1000);
         updateCountdown();
-        setInterval(updateCountdown, 100);
-
     </script>
-
 
 </body>
 

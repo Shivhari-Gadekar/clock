@@ -1,860 +1,309 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<meta name="theme-color" content="#020617">
-<meta name="description" content="Every second counts. Time waits for no one.">
-
-<title>Time Is Running Out | Job Countdown</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Time Is Running Out</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
-
-:root {
-    --accent: #4ade80;
-    --accent-dark: #16a34a;
-    --bg: #020617;
-    --muted: #64748b;
-    --glass: rgba(255,255,255,0.055);
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html {
-    min-height: 100%;
-}
-
-body {
-    min-height: 100vh;
-    min-height: 100svh;
-    width: 100%;
-    padding: 24px 16px;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    overflow-x: hidden;
-
-    background:
-        radial-gradient(ellipse at 50% 0%, #123b31 0%, transparent 45%),
-        radial-gradient(ellipse at bottom, #0f172a, #020617 75%);
-
-    font-family: 'Inter', sans-serif;
-    color: white;
-    perspective: 1200px;
-}
-
-/* BACKGROUND GLOW */
-
-.ambient {
-    position: fixed;
-    width: 350px;
-    height: 350px;
-    border-radius: 50%;
-
-    background: #22c55e;
-    filter: blur(150px);
-    opacity: .13;
-
-    pointer-events: none;
-    animation: ambient 8s ease-in-out infinite alternate;
-}
-
-@keyframes ambient {
-    from {
-        transform: translate(-100px,-80px) scale(.8);
-    }
-
-    to {
-        transform: translate(100px,100px) scale(1.3);
-    }
-}
-
-/* FLOATING PARTICLES */
-
-.particles {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.particle {
-    position: absolute;
-    width: 3px;
-    height: 3px;
-
-    border-radius: 50%;
-    background: var(--accent);
-
-    box-shadow: 0 0 12px var(--accent);
-    opacity: .4;
-
-    animation: float 9s linear infinite;
-}
-
-@keyframes float {
-    0% {
-        transform: translateY(100vh) scale(0);
-        opacity: 0;
-    }
-
-    20% {
-        opacity: .6;
-    }
-
-    80% {
-        opacity: .4;
-    }
-
-    100% {
-        transform: translateY(-10vh) scale(1.5);
-        opacity: 0;
-    }
-}
-
-/* MAIN CARD */
-
-.card {
-    position: relative;
-
-    width: min(420px, 100%);
-    padding: 38px 28px;
-
-    text-align: center;
-
-    border-radius: 30px;
-
-    background: linear-gradient(
-        145deg,
-        rgba(255,255,255,.09),
-        rgba(255,255,255,.015)
-    );
-
-    border: 1px solid rgba(255,255,255,.12);
-
-    backdrop-filter: blur(25px);
-    -webkit-backdrop-filter: blur(25px);
-
-    box-shadow:
-        0 40px 100px rgba(0,0,0,.7),
-        inset 0 1px 1px rgba(255,255,255,.12),
-        0 0 50px rgba(34,197,94,.07);
-
-    transform-style: preserve-3d;
-    will-change: transform;
-
-    transition: transform .15s ease-out;
-
-    animation: cardEnter 1.2s cubic-bezier(.2,.8,.2,1) both;
-
-    z-index: 2;
-}
-
-.card::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-
-    border-radius: 30px;
-    padding: 1px;
-
-    background: linear-gradient(
-        135deg,
-        #4ade80,
-        transparent 35%,
-        transparent 70%,
-        #16a34a
-    );
-
-    -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-
-    pointer-events: none;
-}
-
-@keyframes cardEnter {
-    from {
-        opacity: 0;
-        transform: translateY(60px) rotateX(15deg) scale(.9);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) rotateX(0) scale(1);
-    }
-}
-
-.content {
-    position: relative;
-    transform: translateZ(35px);
-}
-
-/* HEADINGS */
-
-.tag {
-    font-size: 11px;
-    letter-spacing: 5px;
-    color: #86efac;
-    font-weight: 700;
-    margin-bottom: 12px;
-}
-
-.heading {
-    font-size: 27px;
-    font-weight: 800;
-    letter-spacing: -1px;
-    line-height: 1.3;
-}
-
-.subtitle {
-    margin-top: 9px;
-    font-size: 11px;
-    letter-spacing: 2px;
-    color: #94a3b8;
-}
-
-/* COUNTDOWN RING */
-
-.ring-wrapper {
-    width: 255px;
-    height: 255px;
-
-    margin: 32px auto 25px;
-
-    position: relative;
-    transform: translateZ(55px);
-}
-
-.ring {
-    width: 100%;
-    height: 100%;
-
-    border-radius: 50%;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: conic-gradient(
-        var(--accent) 0deg,
-        #1e293b 0deg
-    );
-
-    box-shadow:
-        0 0 30px rgba(74,222,128,.16),
-        0 0 70px rgba(74,222,128,.08),
-        inset 0 0 20px rgba(0,0,0,.5);
-
-    transition: background .5s linear;
-
-    position: relative;
-}
-
-.ring::before {
-    content: "";
-
-    position: absolute;
-    inset: 7px;
-
-    border-radius: 50%;
-    border: 1px solid rgba(255,255,255,.07);
-}
-
-.inner {
-    width: 218px;
-    height: 218px;
-
-    border-radius: 50%;
-
-    background:
-        radial-gradient(
-            circle at 30% 20%,
-            #152b26,
-            #020617 70%
-        );
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-
-    box-shadow: inset 0 0 35px rgba(0,0,0,.8);
-}
-
-.days {
-    font-size: 72px;
-    line-height: 1.1;
-
-    font-weight: 900;
-    color: var(--accent);
-
-    text-shadow: 0 0 25px rgba(74,222,128,.5);
-
-    font-variant-numeric: tabular-nums;
-}
-
-.days-label {
-    margin-top: 8px;
-
-    color: #94a3b8;
-    font-size: 10px;
-    letter-spacing: 4px;
-}
-
-/* TIME UNITS */
-
-.time {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-
-    transform: translateZ(30px);
-}
-
-.unit {
-    min-width: 75px;
-
-    padding: 13px 5px;
-
-    border-radius: 13px;
-
-    background: rgba(255,255,255,.045);
-
-    border: 1px solid rgba(255,255,255,.07);
-
-    box-shadow: 0 10px 25px rgba(0,0,0,.25);
-}
-
-.number {
-    font-size: 25px;
-    font-weight: 800;
-
-    color: #e2e8f0;
-
-    font-variant-numeric: tabular-nums;
-}
-
-.unit-label {
-    font-size: 9px;
-    letter-spacing: 2px;
-
-    color: #64748b;
-    margin-top: 5px;
-}
-
-/* FOOTER */
-
-.warning {
-    margin-top: 30px;
-
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 3px;
-
-    color: var(--accent);
-
-    animation: blink 2s infinite;
-}
-
-@keyframes blink {
-    50% {
-        opacity: .45;
-    }
-}
-
-.message {
-    margin-top: 13px;
-
-    font-size: 12px;
-    color: #94a3b8;
-    line-height: 1.8;
-}
-
-.footer {
-    margin-top: 25px;
-    padding-top: 17px;
-
-    border-top: 1px solid rgba(255,255,255,.07);
-
-    font-size: 13px;
-    color: white;
-    letter-spacing: 3px;
-    font-weight: 700;
-}
-
-/* EXTRA SMALL MOBILE */
-
-@media (max-width: 360px) {
-
-    body {
-        padding: 15px 10px;
-    }
-
-    .card {
-        padding: 25px 12px;
-        border-radius: 24px;
-    }
-
-    .heading {
-        font-size: 22px;
-    }
-
-    .tag {
-        letter-spacing: 4px;
-    }
-
-    .ring-wrapper {
-        width: 205px;
-        height: 205px;
-        margin: 27px auto 22px;
-    }
-
-    .inner {
-        width: 175px;
-        height: 175px;
-    }
-
-    .days {
-        font-size: 55px;
-    }
-
-    .time {
-        gap: 7px;
-    }
-
-    .unit {
-        min-width: 0;
-        flex: 1;
-        padding: 12px 3px;
-    }
-
-    .number {
-        font-size: 20px;
-    }
-
-    .unit-label {
-        font-size: 8px;
-        letter-spacing: 1px;
-    }
-
-    .warning {
-        font-size: 10px;
-        letter-spacing: 2px;
-    }
-}
-
-/* TABLETS */
-
-@media (min-width: 600px) and (max-width: 1023px) {
-
-    .card {
-        width: 430px;
-        padding: 42px 30px;
-    }
-
-    .ring-wrapper {
-        width: 260px;
-        height: 260px;
-    }
-}
-
-/* LAPTOPS */
-
-@media (min-width: 1024px) {
-
-    .card {
-        width: 440px;
-        padding: 42px 32px;
-    }
-}
-
-/* LARGE SCREENS */
-
-@media (min-width: 1440px) {
-
-    .card {
-        width: 460px;
-        padding: 45px 35px;
-    }
-
-    .heading {
-        font-size: 29px;
-    }
-
-    .ring-wrapper {
-        width: 270px;
-        height: 270px;
-    }
-
-    .inner {
-        width: 230px;
-        height: 230px;
-    }
-
-    .days {
-        font-size: 78px;
-    }
-}
-
-/* SHORT SCREEN DEVICES */
-
-@media (max-height: 650px) {
-
-    body {
-        align-items: flex-start;
-    }
-
-    .card {
-        margin: 10px auto;
-        padding-top: 24px;
-        padding-bottom: 24px;
-    }
-
-    .ring-wrapper {
-        width: 190px;
-        height: 190px;
-        margin: 20px auto;
-    }
-
-    .inner {
-        width: 162px;
-        height: 162px;
-    }
-
-    .days {
-        font-size: 52px;
-    }
-
-    .warning {
-        margin-top: 20px;
-    }
-}
-
-/* TOUCH DEVICES */
-
-@media (hover: none) {
-    .card {
-        transform: none !important;
-    }
-}
-
-/* REDUCED MOTION ACCESSIBILITY */
-
-@media (prefers-reduced-motion: reduce) {
-
-    *,
-    *::before,
-    *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-        scroll-behavior: auto !important;
-    }
-}
-
+:root{--hot:#ff3b30;--ember:#ff9f43;--ice:#e8ecf4;--mute:#7d8496}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#1a0b10 0%,#07060a 55%,#000 100%);color:var(--ice);font-family:Inter,sans-serif;overflow-x:hidden;text-align:center}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
+#bg{z-index:0}#fx{z-index:3}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 140px 40px #000}
+#flash{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle,transparent 40%,rgba(255,30,20,.28));opacity:0}
+main{position:relative;z-index:2;max-width:480px;margin:auto;padding:28px 16px 40px;perspective:900px}
+#tilt{transform-style:preserve-3d;transition:transform .25s ease-out}
+h1{font:500 .8rem Inter;letter-spacing:.55em;padding-left:.55em;color:var(--mute)}
+.tag{margin-top:8px;font-size:.78rem;color:#b9aab0;font-weight:300}
+#stage{position:relative;height:min(92vw,400px);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translateZ(50px)}
+#days{font:700 clamp(4.6rem,25vw,7rem)/1 Oswald,Impact,sans-serif;background:linear-gradient(#fff 35%,#ff9f43 70%,#ff3b30);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,70,40,.55))}
+.label{font-size:.65rem;letter-spacing:.45em;padding-left:.45em;color:var(--mute)}
+.time{display:flex;justify-content:center;align-items:flex-end;gap:10px;font-family:Oswald,Impact,sans-serif;transform:translateZ(30px)}
+.unit b{display:block;font-size:clamp(2.4rem,12vw,3.4rem);line-height:1.15;font-weight:500;font-variant-numeric:tabular-nums;min-width:1.5em}
+.unit small{font:500 .55rem Inter;letter-spacing:.3em;color:var(--mute)}
+.unit.sec b{color:var(--hot);text-shadow:0 0 24px var(--hot);font-size:clamp(3.6rem,19vw,5.2rem);font-weight:700}
+.colon{font-size:2rem;color:#4a3036;padding-bottom:26px}
+.beat{animation:beat .55s ease-out}
+@keyframes beat{0%{transform:scale(1.35) translateY(-8px);filter:blur(4px)}100%{transform:none;filter:none}}
+.ms{margin-top:6px;font:300 .85rem ui-monospace,monospace;color:#a8666b;letter-spacing:.12em}
+.panel{margin-top:30px;padding:18px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:.62rem;letter-spacing:.18em;color:var(--mute)}
+.bar{height:6px;margin:10px 0;background:#1c1a22;border-radius:9px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#4b0d0d,var(--hot),var(--ember));box-shadow:0 0 14px var(--hot)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(7px,1fr));gap:3px;margin:14px 0 10px}
+#grid i{aspect-ratio:1;border-radius:2px;background:#d9dde8}
+#grid i.gone{background:#4a1a1f}
+#grid i.today{background:var(--hot);box-shadow:0 0 8px var(--hot);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.lost{margin-top:26px;font-size:.85rem;font-weight:300;color:#c9ccd6;line-height:1.6}
+.lost strong{color:var(--hot);font:700 1.5rem Oswald,Impact,sans-serif}
+.goal{margin-top:22px;font:700 2.4rem Oswald,Impact,sans-serif;letter-spacing:.35em;padding-left:.35em;text-transform:uppercase}
+.controls{margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button,input{font:500 .75rem Inter;color:var(--ice);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:11px 16px;color-scheme:dark;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.beat,#grid i.today{animation:none}}
 </style>
 </head>
-
 <body>
+<canvas id="bg"></canvas><div id="flash"></div><canvas id="fx"></canvas>
 
-<div class="ambient"></div>
+<main>
+  <div id="tilt">
+    <h1>RAM RAM SA</h1>
+    <p class="tag">This second will never come back.</p>
 
-<div class="particles" id="particles"></div>
-
-<!-- MAIN COUNTDOWN CARD -->
-
-<div class="card" id="card">
-
-    <div class="content">
-
-        <div class="tag">RAM RAM SA</div>
-
-        <div class="heading" id="heading">
-            Your Time Is Running Out.
-        </div>
-
-        <div class="subtitle">
-            EVERY SECOND COUNTS
-        </div>
-
-        <!-- PROGRESS RING -->
-
-        <div class="ring-wrapper">
-
-            <div class="ring" id="ring">
-
-                <div class="inner">
-
-                    <div class="days" id="days">---</div>
-
-                    <div class="days-label">
-                        DAYS LEFT
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- TIME -->
-
-        <div class="time">
-
-            <div class="unit">
-
-                <div class="number" id="hours">00</div>
-
-                <div class="unit-label">
-                    HOURS
-                </div>
-
-            </div>
-
-            <div class="unit">
-
-                <div class="number" id="minutes">00</div>
-
-                <div class="unit-label">
-                    MINUTES
-                </div>
-
-            </div>
-
-            <div class="unit">
-
-                <div class="number" id="seconds">00</div>
-
-                <div class="unit-label">
-                    SECONDS
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- MOTIVATIONAL MESSAGE -->
-
-        <div class="warning" id="warning">
-            ⚡ TIME WAITS FOR NO ONE
-        </div>
-
-        <div class="message" id="message">
-            Every second that passes is gone forever.<br>
-            Stop waiting. Start working. Make it count.
-        </div>
-
-        <div class="footer">
-            JOB
-        </div>
-
+    <div id="stage">
+      <div id="days">---</div>
+      <div class="label" id="daysLabel">DAYS LEFT</div>
     </div>
 
-</div>
+    <div class="time">
+      <div class="unit"><b id="hours">00</b><small>HOURS</small></div><span class="colon">:</span>
+      <div class="unit"><b id="minutes">00</b><small>MIN</small></div><span class="colon">:</span>
+      <div class="unit sec"><b id="seconds">00</b><small>SEC</small></div>
+    </div>
+    <div class="ms" id="ms">0 ms remaining</div>
+  </div>
+
+  <section class="panel">
+    <div class="row"><span>TIME BURNED</span><span id="pct">0%</span></div>
+    <div class="bar"><div id="fill"></div></div>
+    <div id="grid" aria-hidden="true"></div>
+    <div class="row"><span id="goneTxt"></span><span id="leftTxt"></span></div>
+  </section>
+
+  <p class="lost">Since you opened this page, you have lost<br><strong id="lost">0</strong> seconds. Forever.</p>
+  <div class="goal">Job</div>
+
+  <div class="controls">
+    <button id="sound">🔇 Heartbeat off</button>
+    <input type="date" id="pick" aria-label="Target date">
+  </div>
+</main>
 
 <script>
+/* 🎯 CHANGE YOUR DATES HERE (year, month 0-11, day) */
+const START = new Date(2026, 11, 5).getTime();
+const FINAL = new Date(2026, 11, 25).getTime();
 
-// ===================================
-// TARGET DATE
-// ===================================
+const $ = id => document.getElementById(id);
+const DAY = 86400000;
+const pad = n => String(n).padStart(2, "0");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEY = "countdown-" + FINAL;
+let start = START, final = FINAL;
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (s && s.final > s.start) { start = s.start; final = s.final; }
+} catch (e) {}
 
-const finalDate = new Date(
-    "December 25, 2026 00:00:00"
-).getTime();
+const bg = $("bg"), fx = $("fx"), b = bg.getContext("2d"), f = fx.getContext("2d");
+let W, H;
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  [bg, fx].forEach(c => { c.width = W * d; c.height = H * d; c.getContext("2d").setTransform(d, 0, 0, d, 0, 0); });
+}
+addEventListener("resize", resize); resize();
 
-// Progress starting date.
-// Change this if your countdown starts on another date.
+/* ---------- 3D world ---------- */
+const stars = Array.from({ length: 220 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() }));
+let shards = [], dust = [], waves = [], surge = 0, tx = 0, ty = 0;
 
-const startDate = new Date(
-    "December 25, 2025 00:00:00"
-).getTime();
-
-const totalDuration = finalDate - startDate;
-
-
-// ===================================
-// 3D MOUSE MOVEMENT
-// ===================================
-
-const card = document.getElementById("card");
-
-const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-).matches;
-
-const finePointer = window.matchMedia(
-    "(pointer: fine)"
-).matches;
-
-if (!reducedMotion && finePointer) {
-
-    document.addEventListener("mousemove", (e) => {
-
-        const x = (window.innerWidth / 2 - e.clientX) / 35;
-
-        const y = (window.innerHeight / 2 - e.clientY) / 35;
-
-        card.style.transform =
-            `rotateY(${-x}deg) rotateX(${y}deg)`;
-
-    });
-
-    document.addEventListener("mouseleave", () => {
-
-        card.style.transform =
-            "rotateY(0deg) rotateX(0deg)";
-
-    });
-
+function project(x, y, z, cx, cy) {
+  const rx = -1.02 + ty * .25, ry = tx * .35;
+  const x1 = x * Math.cos(ry) + z * Math.sin(ry);
+  const z1 = -x * Math.sin(ry) + z * Math.cos(ry);
+  const y2 = y * Math.cos(rx) - z1 * Math.sin(rx);
+  const z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
+  const k = 700 / (700 + z2);
+  return [cx + x1 * k, cy + y2 * k, k];
 }
 
+function arc(r0, r1, a0, a1, cx, cy, lift) {
+  return [[r0, a0], [r1, a0], [r1, a1], [r0, a1]].map(([r, a]) => project(Math.cos(a) * r, Math.sin(a) * r, lift, cx, cy));
+}
 
-// ===================================
-// FLOATING PARTICLES
-// ===================================
+function poly(ctx, p, color) {
+  ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
+  ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+}
 
-const particleBox = document.getElementById("particles");
+const segAngle = i => -Math.PI / 2 + i / 60 * Math.PI * 2;
 
-if (!reducedMotion) {
+function stageCentre() {
+  const r = $("stage").getBoundingClientRect();
+  return [r.left + r.width / 2, r.top + r.height / 2, Math.min(r.width * .42, 190)];
+}
 
-    for (let i = 0; i < 35; i++) {
+/* a used second breaks off the ring and falls into the void */
+function dropShard(i) {
+  const [cx, cy, R] = stageCentre();
+  const p = arc(R * .8, R, segAngle(i) + .012, segAngle(i + 1) - .012, cx, cy, 0);
+  const mx = p.reduce((s, q) => s + q[0], 0) / 4, my = p.reduce((s, q) => s + q[1], 0) / 4;
+  shards.push({ p: p.map(q => [q[0] - mx, q[1] - my]), x: mx, y: my, vx: (mx - cx) / 60, vy: -2.5, r: 0, vr: (Math.random() - .5) * .18, s: 1, life: 1 });
+}
 
-        const p = document.createElement("div");
+/* the old digits turn to ash */
+function crumble(el, text) {
+  const r = el.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > H || !r.width) return;
+  const c = document.createElement("canvas");
+  c.width = Math.ceil(r.width); c.height = Math.ceil(r.height);
+  const x = c.getContext("2d"), st = getComputedStyle(el);
+  x.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+  x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff";
+  x.fillText(text, c.width / 2, c.height / 2);
+  const data = x.getImageData(0, 0, c.width, c.height).data;
+  for (let py = 0; py < c.height; py += 3) for (let px = 0; px < c.width; px += 3) {
+    if (data[(py * c.width + px) * 4 + 3] > 128 && dust.length < 2200)
+      dust.push({ x: r.left + px, y: r.top + py, vx: Math.random() * 1.6 - .2, vy: Math.random() * -1.4, life: 1 + Math.random() * .5, wait: px / c.width * 14 + Math.random() * 8 });
+  }
+}
 
-        p.className = "particle";
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min((t - last) / 16.67, 3); last = t;
+  const now = Date.now(), left = Math.max(final - now, 0);
+  const [cx, cy, R] = stageCentre();
+  b.clearRect(0, 0, W, H); f.clearRect(0, 0, W, H);
 
-        p.style.left = Math.random() * 100 + "%";
+  /* warp tunnel: surges on every tick */
+  surge *= Math.pow(.92, dt);
+  stars.forEach(s => {
+    const old = s.z;
+    if (!calm && left) s.z -= (.0015 + surge * .012) * dt;
+    if (s.z <= .03) { s.z = 1; s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; return; }
+    b.strokeStyle = `rgba(255,${170 + 60 * s.z | 0},${150 + 90 * s.z | 0},${(1 - s.z) * .8})`;
+    b.lineWidth = (1 - s.z) * 2.2;
+    b.beginPath();
+    b.moveTo(W / 2 + s.x / old * W * .25, cy + s.y / old * W * .25);
+    b.lineTo(W / 2 + s.x / s.z * W * .25 + .6, cy + s.y / s.z * W * .25);
+    b.stroke();
+  });
 
-        p.style.animationDelay =
-            Math.random() * 9 + "s";
+  /* 60 blocks = the seconds left in this minute */
+  const secs = (left / 1000) % 60;
+  for (let i = 0; i < 60; i++) {
+    const a0 = segAngle(i) + .012, a1 = segAngle(i + 1) - .012;
+    const alive = i < Math.floor(secs), current = i === Math.floor(secs) && left > 0;
+    poly(b, arc(R * .8, R, a0, a1, cx, cy, 16), "rgba(40,12,16,.55)");
+    if (alive) poly(b, arc(R * .8, R, a0, a1, cx, cy, 0), `hsl(${8 + i * .45},95%,${38 + i * .35}%)`);
+    if (current) { b.shadowColor = "#fff"; b.shadowBlur = 22; poly(b, arc(R * .8, R * 1.07, a0, a1, cx, cy, -18 * (1 - secs % 1)), `rgba(255,255,255,${.35 + .65 * (secs % 1)})`); b.shadowBlur = 0; }
+  }
+  /* outer orbit rings: hours and today */
+  [[R * 1.17, (left % 3600000) / 3600000, "#ff9f43"], [R * 1.29, (left % DAY) / DAY, "#8c2f39"]].forEach(([r, p, col]) => {
+    b.beginPath();
+    for (let i = 0; i <= 120; i++) { const a = -Math.PI / 2 + i / 120 * p * Math.PI * 2; const q = project(Math.cos(a) * r, Math.sin(a) * r, 0, cx, cy); i ? b.lineTo(q[0], q[1]) : b.moveTo(q[0], q[1]); }
+    b.strokeStyle = col; b.lineWidth = 2; b.stroke();
+  });
 
-        p.style.animationDuration =
-            (6 + Math.random() * 9) + "s";
+  waves = waves.filter(w => (w.k += .022 * dt) < 1);
+  waves.forEach(w => {
+    b.beginPath();
+    for (let i = 0; i <= 90; i++) { const a = i / 90 * Math.PI * 2, r = R * (1 + w.k * 1.4); const q = project(Math.cos(a) * r, Math.sin(a) * r, 0, cx, cy); i ? b.lineTo(q[0], q[1]) : b.moveTo(q[0], q[1]); }
+    b.strokeStyle = `rgba(255,59,48,${(1 - w.k) * .55})`; b.lineWidth = 1.5; b.stroke();
+  });
 
-        p.style.opacity =
-            Math.random() * .5;
+  shards = shards.filter(s => s.life > 0);
+  shards.forEach(s => {
+    s.vy += .22 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.r += s.vr * dt; s.s *= Math.pow(.989, dt); s.life -= .011 * dt;
+    f.save(); f.translate(s.x, s.y); f.rotate(s.r); f.scale(s.s, s.s * Math.cos(s.r * 3));
+    poly(f, s.p, `rgba(255,${60 + 100 * s.life | 0},48,${Math.max(s.life, 0)})`); f.restore();
+  });
 
-        particleBox.appendChild(p);
+  dust = dust.filter(d => d.life > 0);
+  dust.forEach(d => {
+    if (d.wait > 0) d.wait -= dt;
+    else { d.vx += .05 * dt; d.vy += .06 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= .015 * dt; }
+    const l = Math.min(d.life, 1);
+    f.fillStyle = `rgba(255,${40 + 190 * l * l | 0},${40 + 60 * l | 0},${Math.max(l, 0) * .85})`;
+    f.fillRect(d.x, d.y, 2.2 * l + .5, 2.2 * l + .5);
+  });
 
+  $("ms").textContent = left.toLocaleString("en-IN") + " ms remaining";
+  requestAnimationFrame(frame);
+}
+
+/* ---------- clock ---------- */
+function buildGrid() {
+  const total = Math.max(1, Math.round((final - start) / DAY));
+  const gone = Math.min(total, Math.max(0, Math.floor((Date.now() - start) / DAY)));
+  $("grid").innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < gone ? "gone" : i === gone ? "today" : ""}"></i>`).join("");
+  $("goneTxt").textContent = gone + " DAYS GONE";
+  $("leftTxt").textContent = "1 SQUARE = 1 DAY";
+  buildGrid.day = gone;
+}
+
+let prev = null;
+const opened = Date.now();
+function tick() {
+  const now = Date.now(), left = Math.max(final - now, 0), total = Math.floor(left / 1000);
+  if (total !== prev) {
+    const s = pad(total % 60), old = $("seconds").textContent;
+    if (prev !== null && !calm && !document.hidden) {
+      crumble($("seconds"), old);
+      dropShard((total + 1) % 60);
+      waves.push({ k: 0 }); surge = 1;
+      $("flash").animate([{ opacity: 1 }, { opacity: 0 }], 700);
+      $("seconds").classList.remove("beat"); void $("seconds").offsetWidth; $("seconds").classList.add("beat");
     }
-
+    if (prev !== null) thump();
+    prev = total;
+    $("days").textContent = Math.floor(total / 86400);
+    $("hours").textContent = pad(Math.floor(total / 3600) % 24);
+    $("minutes").textContent = pad(Math.floor(total / 60) % 60);
+    $("seconds").textContent = s;
+    const p = Math.min(100, Math.max(0, (now - start) / (final - start) * 100));
+    $("pct").textContent = p.toFixed(5) + "%";
+    $("fill").style.width = p + "%";
+    $("daysLabel").textContent = left ? "DAYS LEFT" : "TIME'S UP";
+    if (Math.min(Math.round((final - start) / DAY), Math.max(0, Math.floor((now - start) / DAY))) !== buildGrid.day) buildGrid();
+  }
+  $("lost").textContent = Math.floor((now - opened) / 1000).toLocaleString("en-IN");
 }
 
-
-// ===================================
-// COUNTDOWN FUNCTION
-// ===================================
-
-function updateCountdown() {
-
-    const now = Date.now();
-
-    let diff = Math.max(0, finalDate - now);
-
-    // Calculate time
-
-    const days = Math.floor(diff / 86400000);
-
-    const hours = Math.floor(
-        (diff / 3600000) % 24
-    );
-
-    const minutes = Math.floor(
-        (diff / 60000) % 60
-    );
-
-    const seconds = Math.floor(
-        (diff / 1000) % 60
-    );
-
-    // Update display
-
-    document.getElementById("days").textContent =
-        days;
-
-    document.getElementById("hours").textContent =
-        String(hours).padStart(2, "0");
-
-    document.getElementById("minutes").textContent =
-        String(minutes).padStart(2, "0");
-
-    document.getElementById("seconds").textContent =
-        String(seconds).padStart(2, "0");
-
-
-    // ===================================
-    // PROGRESS RING
-    // ===================================
-
-    const elapsed = Math.max(
-        0,
-        Math.min(
-            1,
-            (now - startDate) / totalDuration
-        )
-    );
-
-    const progress = elapsed * 360;
-
-    document.getElementById("ring").style.background =
-
-        `conic-gradient(
-            #4ade80 ${progress}deg,
-            #1e293b ${progress}deg
-        )`;
-
-
-    // ===================================
-    // COUNTDOWN COMPLETED
-    // ===================================
-
-    if (diff === 0) {
-
-        document.getElementById("heading").textContent =
-            "TIME IS UP!";
-
-        document.getElementById("warning").textContent =
-            "YOUR MOMENT HAS ARRIVED";
-
-        document.getElementById("message").textContent =
-            "The countdown is over. Your next chapter begins now.";
-
-        clearInterval(countdownInterval);
-
-    }
-
+/* ---------- heartbeat sound ---------- */
+let audio = null, on = false;
+function thump() {
+  if (!on || !audio || final <= Date.now()) return;
+  [[0, 70, .5], [.17, 55, .3]].forEach(([at, hz, vol]) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+    o.frequency.setValueAtTime(hz * 1.8, t); o.frequency.exponentialRampToValueAtTime(hz, t + .08);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .16);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .18);
+  });
 }
+$("sound").onclick = () => {
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume(); on = !on;
+  $("sound").textContent = on ? "🔊 Heartbeat on" : "🔇 Heartbeat off";
+};
 
+/* ---------- date picker ---------- */
+const iso = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+$("pick").value = iso(final);
+$("pick").onchange = e => {
+  const t = new Date(e.target.value + "T00:00:00").getTime();
+  if (!(t > Date.now())) { e.target.value = iso(final); return; }
+  start = Date.now(); final = t;
+  try { localStorage.setItem(KEY, JSON.stringify({ start, final })); } catch (err) {}
+  prev = null; buildGrid(); tick();
+};
 
-// ===================================
-// START COUNTDOWN
-// ===================================
+/* ---------- 3D tilt (mouse / finger) ---------- */
+function aim(e) {
+  if (calm) return;
+  tx = e.clientX / W - .5; ty = e.clientY / H - .5;
+  $("tilt").style.transform = `rotateY(${tx * 12}deg) rotateX(${-ty * 8}deg)`;
+}
+function rest() { tx = ty = 0; $("tilt").style.transform = "none"; }
+addEventListener("pointermove", aim);
+addEventListener("pointerup", e => { if (e.pointerType === "touch") rest(); });
+addEventListener("pointercancel", rest);
 
-updateCountdown();
-
-const countdownInterval = setInterval(
-    updateCountdown,
-    1000
-);
-
+buildGrid(); tick(); setInterval(tick, 100); requestAnimationFrame(frame);
 </script>
-
 </body>
 </html>
